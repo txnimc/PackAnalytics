@@ -7,7 +7,8 @@ public class CCommon extends ConfigBase {
     public final ConfigBool enabled = b(true, "Enabled",
         "Send anonymous player counts to the modpack author. Set to false to opt out; nothing is sent then.",
         "What is sent: a random install ID (hashed on the server), the pack ID and version, client or server,",
-        "Minecraft / loader / mod version, OS, Java version, allocated RAM, CPU cores, and on servers the player count.",
+        "Minecraft / loader / mod version, OS, Java version, allocated RAM, CPU cores, whether you play singleplayer or",
+        "multiplayer, and on servers the player count.",
         "No IP addresses, usernames, UUIDs, world data or chat are stored.");
     public final ConfigString packId = s("", "Pack ID",
         "Set by the modpack author. Nothing is sent while this is empty.");

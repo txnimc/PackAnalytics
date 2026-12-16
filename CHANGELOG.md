@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- Track singleplayer vs multiplayer play
+
 ## 2.0.0
 
 - Modernize on new template

@@ -17,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import ol1v3.packanalytics.config.CCommon;
 import ol1v3.packanalytics.platform.Platform;
 
@@ -28,6 +29,10 @@ import ol1v3.packanalytics.platform.Platform;
 public final class Telemetry {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static volatile IntSupplier playerCount = () -> 0;
+    private static volatile Supplier<String> mode = () -> "";
+
+    private volatile boolean playedSingleplayer;
+    private volatile boolean playedMultiplayer;
 
     private final URI uri;
     private final Map<String, Object> base;
@@ -48,6 +53,11 @@ public final class Telemetry {
     /** Set by the dedicated server mixin once the server is up. */
     public static void setPlayerCount(IntSupplier supplier) {
         playerCount = supplier;
+    }
+
+    /** Set on the client: "menu", "singleplayer" (also when opened to LAN) or "multiplayer" (joined a server). */
+    public static void setMode(Supplier<String> supplier) {
+        mode = supplier;
     }
 
     public static void start(Platform platform, CCommon config) {
@@ -94,6 +104,7 @@ public final class Telemetry {
         int interval = config.intervalMinutes.get();
         telemetry.scheduler.execute(() -> telemetry.send("start"));
         telemetry.scheduler.scheduleAtFixedRate(() -> telemetry.send("ping"), interval, interval, TimeUnit.MINUTES);
+        if (platform.isClient()) telemetry.scheduler.scheduleAtFixedRate(telemetry::sampleMode, 30, 30, TimeUnit.SECONDS);
         Runtime.getRuntime().addShutdownHook(new Thread(telemetry::stop, "Pack Analytics shutdown"));
     }
 
@@ -102,11 +113,29 @@ public final class Telemetry {
         send("stop");
     }
 
+    private String sampleMode() {
+        String m;
+        try {
+            m = mode.get();
+        } catch (RuntimeException e) {
+            m = "";
+        }
+        if ("singleplayer".equals(m)) playedSingleplayer = true;
+        if ("multiplayer".equals(m)) playedMultiplayer = true;
+        return m;
+    }
+
     private void send(String event) {
         try {
             Map<String, Object> body = new LinkedHashMap<>(base);
             body.put("event", event);
-            if ("server".equals(base.get("side"))) body.put("players", playerCount.getAsInt());
+            if ("server".equals(base.get("side"))) {
+                body.put("players", playerCount.getAsInt());
+            } else {
+                body.put("mode", sampleMode());
+                body.put("playedSingleplayer", playedSingleplayer);
+                body.put("playedMultiplayer", playedMultiplayer);
+            }
             HttpRequest request = HttpRequest.newBuilder(uri)
                 .timeout(TIMEOUT)
                 .header("Content-Type", "application/json")
@@ -139,7 +168,7 @@ public final class Telemetry {
             if (sb.length() > 1) sb.append(',');
             sb.append('"').append(e.getKey()).append("\":");
             Object v = e.getValue();
-            if (v instanceof Number) sb.append(v);
+            if (v instanceof Number || v instanceof Boolean) sb.append(v);
             else quote(sb, String.valueOf(v));
         }
         return sb.append('}').toString();

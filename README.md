@@ -12,6 +12,7 @@ Only when a modpack author sets a Pack ID, and only while `Enabled = true` in `c
 - the pack ID and version (from Better Compatibility Checker's config, or the Pack Version setting)
 - client or dedicated server, Minecraft / loader / mod version
 - OS name and architecture, Java version, allocated RAM, CPU core count
+- whether the player is in singleplayer or on a server (not which server)
 - on dedicated servers, the number of players online
 
 No IP addresses, usernames, UUIDs, world data or chat are stored. Nothing is shown in game; one line in the log says
