@@ -19,6 +19,9 @@ public interface Platform {
 
     boolean isModLoaded(String modId);
 
+    /** The installed version of a mod ("minecraft" works too), or "" if it is not loaded. */
+    String modVersion(String modId);
+
     static Platform get() {
         return Holder.current;
     }

@@ -38,5 +38,11 @@ public final class FabricEntry implements ModInitializer, Platform {
     public boolean isModLoaded(String modId) {
         return FabricLoader.getInstance().isModLoaded(modId);
     }
+
+    @Override
+    public String modVersion(String modId) {
+        return FabricLoader.getInstance().getModContainer(modId)
+            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
+    }
 }
 //?}

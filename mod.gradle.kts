@@ -28,3 +28,12 @@ val t = extra["target"] as ModTarget
 //         t.modConfiguration("implementation")("net.fabricmc.fabric-api:fabric-api:${t.prop("deps.fabric_api")}")
 //     }
 // }
+
+// fabric.mod.json: the minimum Fabric API for this target (deps.fabric_api_min, e.g. 26.4 needs >=0.169.4)
+if (t.loader == "fabric") {
+    val fapiMin = t.prop("deps.fabric_api_min")
+    tasks.named<ProcessResources>("processResources") {
+        inputs.property("fabricApiMin", fapiMin)
+        filesMatching("fabric.mod.json") { filter { it.replace("FABRIC_API_MIN", fapiMin) } }
+    }
+}

@@ -43,5 +43,11 @@ public final class NeoForgeEntry implements Platform {
     public boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
     }
+
+    @Override
+    public String modVersion(String modId) {
+        return ModList.get().getModContainerById(modId)
+            .map(c -> c.getModInfo().getVersion().toString()).orElse("");
+    }
 }
 *///?}

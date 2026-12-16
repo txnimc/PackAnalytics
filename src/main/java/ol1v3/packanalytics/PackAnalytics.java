@@ -1,5 +1,6 @@
 package ol1v3.packanalytics;
 
+import ol1v3.packanalytics.config.AllConfigs;
 import ol1v3.packanalytics.platform.Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,5 +20,11 @@ public final class PackAnalytics {
     public static void init(Platform platform) {
         Platform.set(platform);
         LOG.info("{} loaded on {}", NAME, platform.loader());
+        AllConfigs.register();
+        try {
+            Telemetry.start(platform, AllConfigs.common());
+        } catch (Throwable t) {
+            LOG.warn("Pack Analytics failed to start; the game is not affected.", t);
+        }
     }
 }
