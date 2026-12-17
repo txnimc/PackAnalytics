@@ -1,5 +1,5 @@
 # Play mode: stay on the test server for 45 s so the 30 s sampler sees "multiplayer".
-# Then check the sessions table on the analytics server (CLAUDE.md "Playtest"): played_multiplayer = true.
+# Then check the sessions table on the analytics server: played_multiplayer = true.
 hud off
 wait 900
 java mod_loaded
