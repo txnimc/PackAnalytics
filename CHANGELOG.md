@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- Updated to 26.4.1
+
 ## 2.0.1
 
 - Track singleplayer vs multiplayer play
